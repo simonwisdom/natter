@@ -1,0 +1,19 @@
+#!/bin/bash
+# Ship this worktree's branch: run the web and server tests, then push it to main on GitHub
+# (github.com/simonwisdom/natter, public). Run from a session's own worktree, only after Simon says ship:
+#   bin/ship           ship it
+#   bin/ship --check   everything up to the push (rebase, tests), then stop
+# The common steps (refusals, lock, rebase, push, cleanup) are the shared ship in ~/.local/bin, from
+# ~/skywell/projects/skills/global/bin/ship; this file holds what is Natter's own. There is no deploy:
+# Natter runs on demand from ./run.sh.
+
+ship_prepare() {
+  (cd web && npm ci --silent) || die "couldn't install the web packages (above); main hasn't moved"
+}
+ship_test() {
+  (cd web && npm test) || die "the web tests fail (above); main hasn't moved"
+  (cd server && uv run --frozen pytest -q) || die "the server tests fail (above); main hasn't moved"
+}
+SHIP_HISTORY=clean   # public repo: each ship lands as one commit; its message is the newest commit message
+
+source "$HOME/.local/bin/ship"
